@@ -1,0 +1,4 @@
+# The learning tracks, in the order they appear. Topics live in content/tracks/<id>/*.md
+- id: A
+  title: AI Foundations
+  description: Only what the projects need. Each topic takes 1–2 hours, hands-on first.
