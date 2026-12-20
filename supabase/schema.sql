@@ -32,3 +32,6 @@ create policy "own notes" on public.notes
   for all to authenticated
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
+
+-- Allow logged-in users to use the tables at all (the policies above then limit them to their own rows).
+grant select, insert, update, delete on public.progress, public.notes to authenticated;
