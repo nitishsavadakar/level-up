@@ -1,4 +1,4 @@
--- One Percent database: two tables, each row belongs to one user.
+-- Level Up database: two tables, each row belongs to one user.
 -- Run this once in Supabase: Dashboard → SQL Editor → New query → paste → Run.
 
 -- Which topics and project steps are done.

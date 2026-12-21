@@ -12,7 +12,7 @@ const items = [
 export function Nav() {
   return (
     <nav className="nav" aria-label="Main">
-      <div className="nav-brand">One Percent</div>
+      <div className="nav-brand">Level Up</div>
       {items.map((item) => (
         <NavLink
           key={item.to}

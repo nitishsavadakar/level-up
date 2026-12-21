@@ -1,4 +1,4 @@
-# One Percent
+# Level Up
 
 A personal app for my learning path and AI projects, used on both my laptop and my phone with the same data.
 It is a Progressive Web App (a website that can be installed on the phone's home screen and works offline).
