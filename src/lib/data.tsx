@@ -32,6 +32,7 @@ const DataContext = createContext<DataApi | null>(null)
 const empty: Stored = { progress: {}, notes: {}, outbox: {} }
 
 function storageKey(userId: string) {
+  // Old app name kept on purpose: changing this key would hide data already saved on the device.
   return `learning-hub:${userId}`
 }
 

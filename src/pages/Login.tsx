@@ -20,7 +20,7 @@ export function Login() {
   return (
     <main className="login">
       <form className="card login-card" onSubmit={submit}>
-        <h1>Learning Hub</h1>
+        <h1>One Percent</h1>
         <p className="muted">Log in to see your progress on every device.</p>
         {!isConfigured && (
           <p className="error">Supabase is not connected yet: add the keys to .env.local (see README).</p>

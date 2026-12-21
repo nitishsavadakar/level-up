@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate', // a new version replaces the old one by itself
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
-        name: 'Learning Hub',
-        short_name: 'Learning Hub',
+        name: 'One Percent',
+        short_name: 'One Percent',
         description: 'My learning, projects, plans, jobs and gym in one place.',
         theme_color: '#3b6ef5',
         background_color: '#f6f7f9',
