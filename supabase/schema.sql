@@ -126,3 +126,23 @@ create policy "own body log" on public.body_log
   for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 grant select, insert, update, delete on public.fitness_items, public.workout_log, public.body_log to authenticated;
+
+-- ── Set log (added 23 Dec 2026) ─────────────────────────────────────────────
+-- One row per exercise per session, like a spreadsheet line: up to 5 sets of kg × reps, and a remark.
+create table if not exists public.set_log (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  logged_on  date not null default current_date,
+  session    text not null default '',   -- e.g. "Push day"
+  sort       int  not null default 0,
+  exercise   text not null,
+  sets       jsonb not null default '[]', -- [{"kg": 20, "reps": 10}, …] up to 5
+  remark     text not null default '',
+  created_at timestamptz not null default now()
+);
+
+alter table public.set_log enable row level security;
+drop policy if exists "own set log" on public.set_log;
+create policy "own set log" on public.set_log
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+grant select, insert, update, delete on public.set_log to authenticated;

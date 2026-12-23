@@ -1,7 +1,9 @@
 // Module: Fitness. Workout plans, nutrition plans (both editable) and a log of lifts, runs and body weight.
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { newId, today, useLog, usePlans, type Group, type Item, type Lift, type Weigh } from '../lib/fitness'
+import { exerciseHistory, newId, today, useLog, usePlans, useSetLog, type Group, type Item, type Lift, type Weigh } from '../lib/fitness'
+import { SessionGrid } from '../components/SessionGrid'
+import { Progress } from '../components/Progress'
 
 const LABELS: Record<Group, { name: string; target: string; note: string; newPlan: string }> = {
   workout: { name: 'Exercise', target: 'Sets × reps', note: 'Why / tip', newPlan: 'New workout plan' },
@@ -32,10 +34,19 @@ function lastLift(lifts: Lift[], exercise: string): string {
   return `Last: ${parts.join(' · ')} (${formatDate(hit.logged_on)})`
 }
 
+// Last session's heaviest set from the set log, e.g. "Last: 50 kg × 8 (23 Dec)".
+function lastSet(rows: ReturnType<typeof useSetLog>['rows'], exercise: string): string {
+  const h = exerciseHistory(rows, exercise)
+  const s = h[h.length - 1]
+  if (!s) return ''
+  return `Last: ${s.topKg ? `${s.topKg} kg × ${s.topReps}` : `${s.reps} reps`} (${formatDate(s.date)})`
+}
+
 // ── Plans (workouts or nutrition) ───────────────────────────────────────────
 function PlanTab({ grp }: { grp: Group }) {
   const { items, state, error, reload, save } = usePlans()
   const lifts = useLog<Lift>('workout_log').rows
+  const setRows = useSetLog().rows
   const mine = useMemo(() => items.filter((i) => i.grp === grp), [items, grp])
   const plans = useMemo(() => [...new Set(mine.map((i) => i.plan))], [mine])
   const [picked, setPicked] = useState('')
@@ -167,7 +178,7 @@ function PlanTab({ grp }: { grp: Group }) {
           {!draft && (
             <ul className="plan-list">
               {rows.map((i) => {
-                const last = grp === 'workout' ? lastLift(lifts, i.name) : ''
+                const last = grp === 'workout' ? lastSet(setRows, i.name) || lastLift(lifts, i.name) : ''
                 return (
                   <li key={i.id}>
                     <div className="plan-row">
@@ -264,6 +275,8 @@ function LogTab() {
     <>
       {(body.state === 'error' || lifts.state === 'error') && <p className="error">{body.error || lifts.error}</p>}
 
+      <SessionGrid />
+
       <section className="card">
         <h2 className="card-title">⚖️ Body weight</h2>
         {avg7 && <p className="big">7-day average: {avg7} kg</p>}
@@ -288,7 +301,7 @@ function LogTab() {
       </section>
 
       <section className="card">
-        <h2 className="card-title">🏋️ Lifts, runs and rides</h2>
+        <h2 className="card-title">🏃 Runs, rides and other</h2>
         <div className="form-grid">
           <label className="field"><span>Date</span><input type="date" value={l.date} onChange={(e) => setL({ ...l, date: e.target.value })} /></label>
           <label className="field wide">
@@ -338,6 +351,7 @@ export function Fitness() {
     { id: 'workouts', label: 'Workouts' },
     { id: 'nutrition', label: 'Nutrition' },
     { id: 'log', label: 'Log' },
+    { id: 'progress', label: 'Progress' },
   ]
   return (
     <div className="page">
@@ -354,6 +368,7 @@ export function Fitness() {
       {tab === 'workouts' && <PlanTab key="w" grp="workout" />}
       {tab === 'nutrition' && <PlanTab key="n" grp="nutrition" />}
       {tab === 'log' && <LogTab />}
+      {tab === 'progress' && <Progress />}
     </div>
   )
 }
