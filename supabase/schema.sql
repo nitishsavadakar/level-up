@@ -70,3 +70,59 @@ create policy "own jobs" on public.jobs
   with check (user_id = (select auth.uid()));
 
 grant select, insert, update, delete on public.jobs to authenticated;
+
+-- ── Fitness module (added 23 Dec 2026) ──────────────────────────────────────
+-- Plans: every exercise, meal or food is one row, grouped by plan and section. All editable in the app.
+create table if not exists public.fitness_items (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  grp        text not null check (grp in ('workout', 'nutrition')),
+  plan       text not null,              -- e.g. "Strength plan", "Daily meals"
+  section    text not null default '',   -- e.g. "Friday – Upper body", "Breakfast"
+  sort       int  not null default 0,
+  name       text not null default '',   -- exercise, meal or food
+  target     text not null default '',   -- sets × reps, amount, kcal
+  note       text not null default '',   -- why / tip / benefit
+  updated_at timestamptz not null default now()
+);
+
+-- What I lifted or ran on a given day.
+create table if not exists public.workout_log (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  logged_on   date not null default current_date,
+  exercise    text not null,
+  sets        int,
+  reps        int,
+  weight_kg   numeric(6,2),
+  distance_km numeric(6,2),
+  minutes     numeric(6,1),
+  note        text not null default '',
+  created_at  timestamptz not null default now()
+);
+
+-- Morning body weight.
+create table if not exists public.body_log (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  logged_on  date not null default current_date,
+  weight_kg  numeric(5,2) not null,
+  note       text not null default '',
+  created_at timestamptz not null default now()
+);
+
+alter table public.fitness_items enable row level security;
+alter table public.workout_log   enable row level security;
+alter table public.body_log      enable row level security;
+
+drop policy if exists "own fitness items" on public.fitness_items;
+create policy "own fitness items" on public.fitness_items
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists "own workout log" on public.workout_log;
+create policy "own workout log" on public.workout_log
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists "own body log" on public.body_log;
+create policy "own body log" on public.body_log
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+grant select, insert, update, delete on public.fitness_items, public.workout_log, public.body_log to authenticated;
