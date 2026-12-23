@@ -195,7 +195,7 @@ export function DayGrid({ plan, items, savePlans, setRows, saveSession, onSaved 
                     </span>
                   </td>
                   {l.sets.map((c, i) => (
-                    <td key={i}>
+                    <td key={i} className="col-set" data-set={`Set ${i + 1}`}>
                       <div className="cell-pair">
                         <input inputMode="decimal" aria-label={`${l.exercise || 'Row ' + (idx + 1)} set ${i + 1} kg`} placeholder="kg" value={c.kg} onChange={(e) => setCell(l.key, i, 'kg', e.target.value)} />
                         <span className="times">×</span>

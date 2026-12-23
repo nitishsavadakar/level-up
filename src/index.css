@@ -259,3 +259,32 @@ h2 { font-size: 1.1rem; margin: 1.2rem 0 0.4rem; }
 .row-since.changed { color: var(--accent); font-weight: 600; }
 .set-grid tr.row-changed td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .set-grid tr.row-changed .col-ex { background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+
+/* Phone: each exercise is its own small table (Set | kg × reps), big boxes, no iOS zoom. */
+@media (max-width: 699px) {
+  .login-card input { font-size: 16px; }
+  .grid-scroll { overflow: visible; margin: 8px 0; padding: 0; }
+  .set-grid { min-width: 0; display: block; }
+  .set-grid thead { display: none; }
+  .set-grid tbody { display: flex; flex-direction: column; gap: 12px; }
+  .set-grid tr { display: grid; grid-template-columns: 1fr; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; background: var(--card); }
+  .set-grid tr.row-changed { border-color: var(--accent); }
+  .set-grid td { display: block; border: none; padding: 3px 0; background: none !important; }
+  .set-grid .col-num { display: none; }
+  .set-grid .col-ex { position: static; min-width: 0; padding-bottom: 6px; }
+  .set-grid .col-ex input { font-weight: 600; }
+  .set-grid input { font-size: 16px; min-height: 44px; }
+  .set-grid .col-set { display: grid; grid-template-columns: 3.4rem 1fr; align-items: center; gap: 8px; }
+  .set-grid .col-set::before { content: attr(data-set); color: var(--muted); font-size: 0.85rem; }
+  .cell-pair { width: 100%; gap: 8px; }
+  .cell-pair input { flex: 1; }
+  .times { font-size: 1rem; }
+  .set-grid .col-remark { min-width: 0; padding-top: 6px; }
+  .set-grid .row-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; }
+  .set-grid .row-actions .icon-btn { min-width: 44px; min-height: 40px; }
+}
+@media (max-width: 699px) {
+  .page-header { flex-wrap: wrap; }
+  .page-header .tabs { width: 100%; }
+  .page-header .tabs button { flex: 1; padding: 0 6px; }
+}
