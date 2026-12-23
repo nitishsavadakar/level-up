@@ -9,6 +9,7 @@ import { Learn } from './pages/Learn'
 import { TopicPage } from './pages/TopicPage'
 import { ProjectPage } from './pages/ProjectPage'
 import { ComingSoon } from './pages/ComingSoon'
+import { Jobs } from './pages/Jobs'
 
 function Shell() {
   const { session, loading } = useAuth()
@@ -27,7 +28,7 @@ function Shell() {
             <Route path="/learn/project/:slug" element={<ProjectPage />} />
             <Route path="/gym" element={<ComingSoon title="Gym & Nutrition" text="Workout log, weekly view and meal notes." />} />
             <Route path="/plans" element={<ComingSoon title="Plans" text="Goals → weekly plan → daily tasks." />} />
-            <Route path="/jobs" element={<ComingSoon title="Job Applications" text="Company, role, status and next action for every application." />} />
+            <Route path="/jobs" element={<Jobs />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

@@ -6,7 +6,7 @@ const items = [
   { to: '/learn', label: 'Learn', icon: '📘', ready: true },
   { to: '/gym', label: 'Gym', icon: '🏋️', ready: false },
   { to: '/plans', label: 'Plans', icon: '📅', ready: false },
-  { to: '/jobs', label: 'Jobs', icon: '💼', ready: false },
+  { to: '/jobs', label: 'Jobs', icon: '💼', ready: true },
 ]
 
 export function Nav() {

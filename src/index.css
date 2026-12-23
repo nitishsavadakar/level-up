@@ -148,3 +148,24 @@ h2 { font-size: 1.1rem; margin: 1.2rem 0 0.4rem; }
 .login-card { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
 .login-card label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; font-weight: 600; }
 .login-card input { min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
+
+/* Jobs */
+.search { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); font: inherit; margin-bottom: 10px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+.chip { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip-count { opacity: 0.7; margin-left: 2px; }
+.steps.card { padding: 0; }
+.steps > li + li { border-top: 1px solid var(--line); }
+.job-head { align-items: flex-start; }
+.job-head .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.job-company { font-weight: 600; }
+.job-role { font-size: 0.92rem; }
+.pill { flex: none; font-size: 0.75rem; padding: 3px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.pill.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.pill.bad { background: var(--line); color: var(--muted); }
+.job-body h3 { font-size: 0.85rem; margin: 14px 0 4px; color: var(--muted); }
+.job-body p { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; }
+.field select { min-height: 42px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
+.job-empty { padding: 16px; }
