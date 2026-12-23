@@ -247,3 +247,9 @@ h2 { font-size: 1.1rem; margin: 1.2rem 0 0.4rem; }
 .row-actions .icon-btn { min-width: 32px; margin-left: 2px; }
 .history-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 0; }
 .small-chip { min-height: 30px; font-size: 0.78rem; }
+
+/* Arrange plans */
+.arrange-list { list-style: none; padding: 0; margin: 8px 0; }
+.arrange-list li { display: flex; align-items: center; gap: 8px; min-height: 46px; border-top: 1px solid var(--line); }
+.arrange-list li:first-child { border-top: none; }
+.icon-btn:disabled { opacity: 0.35; }

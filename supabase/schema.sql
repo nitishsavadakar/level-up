@@ -146,3 +146,6 @@ drop policy if exists "own set log" on public.set_log;
 create policy "own set log" on public.set_log
   for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 grant select, insert, update, delete on public.set_log to authenticated;
+
+-- ── Plan order (added 23 Dec 2026) ──────────────────────────────────────────
+alter table public.fitness_items add column if not exists plan_sort int not null default 100;

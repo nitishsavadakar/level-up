@@ -100,13 +100,14 @@ export function DayGrid({ plan, items, savePlans, setRows, saveSession, onSaved 
 
     // 1. Keep the day's exercise list in step with the grid (order, added and removed rows).
     const existing = items.filter((i) => i.grp === 'workout' && i.plan === dayName)
+    const nextSort = existing[0]?.plan_sort ?? Math.max(-1, ...items.filter((i) => i.grp === 'workout').map((i) => i.plan_sort ?? 0)) + 1
     const unused = [...existing]
     const list: Item[] = []
     for (const [idx, l] of named.entries()) {
       const n = l.exercise.trim()
       if (list.some((x) => x.name.toLowerCase() === n.toLowerCase())) continue
       const hit = unused.findIndex((e) => e.name.trim().toLowerCase() === n.toLowerCase())
-      const base = hit >= 0 ? unused.splice(hit, 1)[0] : { id: newId(), grp: 'workout' as const, plan: dayName, target: '', note: '' }
+      const base = hit >= 0 ? unused.splice(hit, 1)[0] : { id: newId(), grp: 'workout' as const, plan: dayName, plan_sort: nextSort, target: '', note: '' }
       list.push({ ...base, plan: dayName, section: GRID_SECTION, sort: idx, name: n } as Item)
     }
     const before = new Map(existing.map((e) => [e.id, JSON.stringify(e)]))

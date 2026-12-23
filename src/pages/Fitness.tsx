@@ -44,12 +44,35 @@ function lastSet(rows: ReturnType<typeof useSetLog>['rows'], exercise: string): 
 
 // ── Plans (workouts or nutrition) ───────────────────────────────────────────
 function PlanTab({ grp }: { grp: Group }) {
-  const { items, state, error, reload, save } = usePlans()
+  const { items, state, error, reload, save, saveOrder } = usePlans()
   const lifts = useLog<Lift>('workout_log').rows
   const setLog = useSetLog()
   const setRows = setLog.rows
   const mine = useMemo(() => items.filter((i) => i.grp === grp), [items, grp])
-  const plans = useMemo(() => [...new Set(mine.map((i) => i.plan))].sort((a, b) => a.localeCompare(b)), [mine])
+  // Plans in the saved order (then by name).
+  const plans = useMemo(() => {
+    const pos = new Map<string, number>()
+    for (const i of mine) pos.set(i.plan, Math.min(pos.get(i.plan) ?? Infinity, i.plan_sort ?? 100))
+    return [...pos.keys()].sort((a, b) => pos.get(a)! - pos.get(b)! || a.localeCompare(b))
+  }, [mine])
+  const [arranging, setArranging] = useState<string[] | null>(null) // not null = the Arrange list is open
+  const nextPlanSort = Math.max(-1, ...mine.map((i) => i.plan_sort ?? 0)) + 1
+  const moveInOrder = (i: number, dir: -1 | 1) =>
+    setArranging((list) => {
+      const next = [...list!]
+      const j = i + dir
+      if (j < 0 || j >= next.length) return next
+      ;[next[i], next[j]] = [next[j], next[i]]
+      return next
+    })
+  const saveArrange = async () => {
+    setBusy(true)
+    const err = await saveOrder(grp, arranging!)
+    setBusy(false)
+    if (err) return setMsg(`Not saved: ${err}`)
+    setArranging(null)
+    setMsg('Order saved.')
+  }
   const [picked, setPicked] = useState('')
   const plan = plans.includes(picked) ? picked : (plans[0] ?? '')
   const [newDay, setNewDay] = useState(false) // true = a new gym day grid is open
@@ -73,7 +96,7 @@ function PlanTab({ grp }: { grp: Group }) {
   const newPlan = () => {
     let name = L.newPlan
     for (let n = 2; plans.includes(name); n++) name = `${L.newPlan} ${n}`
-    startEdit(name, [{ id: newId(), grp, plan: name, section: 'Section 1', sort: 0, name: '', target: '', note: '' }], '')
+    startEdit(name, [{ id: newId(), grp, plan: name, plan_sort: nextPlanSort, section: 'Section 1', sort: 0, name: '', target: '', note: '' }], '')
   }
 
   const edit = (id: string, patch: Partial<Item>) => setDraft((d) => d!.map((i) => (i.id === id ? { ...i, ...patch } : i)))
@@ -82,12 +105,12 @@ function PlanTab({ grp }: { grp: Group }) {
     setDraft((d) => {
       const list = [...d!]
       const lastIdx = list.map((i) => i.section).lastIndexOf(section)
-      list.splice(lastIdx + 1, 0, { id: newId(), grp, plan: editing, section, sort: 0, name: '', target: '', note: '' })
+      list.splice(lastIdx + 1, 0, { id: newId(), grp, plan: editing, plan_sort: list[0]?.plan_sort ?? nextPlanSort, section, sort: 0, name: '', target: '', note: '' })
       return list
     })
   }
   const addSection = () =>
-    setDraft((d) => [...d!, { id: newId(), grp, plan: editing, section: `New section ${sectionsOf(d!).length + 1}`, sort: 0, name: '', target: '', note: '' }])
+    setDraft((d) => [...d!, { id: newId(), grp, plan: editing, plan_sort: d![0]?.plan_sort ?? nextPlanSort, section: `New section ${sectionsOf(d!).length + 1}`, sort: 0, name: '', target: '', note: '' }])
   const removeRow = (id: string) => setDraft((d) => d!.filter((i) => i.id !== id))
   const move = (id: string, dir: -1 | 1) =>
     setDraft((d) => {
@@ -142,7 +165,29 @@ function PlanTab({ grp }: { grp: Group }) {
         ))}
         {!draft && grp === 'workout' && <button className={`chip${newDay ? ' active' : ''}`} onClick={() => { setNewDay(true); setMsg('') }}>+ New gym day</button>}
         {!draft && <button className="chip" onClick={() => { setNewDay(false); newPlan() }}>+ New plan</button>}
+        {!draft && !arranging && plans.length > 1 && <button className="chip" onClick={() => { setArranging(plans); setMsg('') }}>↕ Arrange</button>}
       </div>
+
+      {arranging && (
+        <section className="card edit-bar">
+          <h2 className="card-title">Arrange plans</h2>
+          <p className="muted small">Move them into the order you want, then save.</p>
+          <ol className="arrange-list">
+            {arranging.map((p, i) => (
+              <li key={p}>
+                <span className="muted">{i + 1}.</span>
+                <span className="grow">{p}</span>
+                <button className="icon-btn" title="Move up" disabled={i === 0} onClick={() => moveInOrder(i, -1)}>↑</button>
+                <button className="icon-btn" title="Move down" disabled={i === arranging.length - 1} onClick={() => moveInOrder(i, 1)}>↓</button>
+              </li>
+            ))}
+          </ol>
+          <div className="toolbar">
+            <button className="btn small primary" disabled={busy} onClick={saveArrange}>{busy ? 'Saving…' : '💾 Save order'}</button>
+            <button className="btn small ghost" disabled={busy} onClick={() => setArranging(null)}>Cancel</button>
+          </div>
+        </section>
+      )}
 
       {!draft && plan && !newDay && (
         <div className="toolbar">

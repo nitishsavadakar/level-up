@@ -10,6 +10,7 @@ export type Item = {
   id: string
   grp: Group
   plan: string
+  plan_sort: number // position of the plan in the list (same for all its rows)
   section: string
   sort: number
   name: string
@@ -105,7 +106,21 @@ export function usePlans() {
     [t],
   )
 
-  return { items: t.rows, state: t.state, error: t.error, reload: t.reload, save }
+  // Put the plans of one group in this order (first = 0).
+  const saveOrder = useCallback(
+    async (grp: Group, names: string[]) => {
+      if (!navigator.onLine) return 'You are offline. The order is not saved yet.'
+      for (const [i, name] of names.entries()) {
+        const { error } = await supabase.from('fitness_items').update({ plan_sort: i }).eq('grp', grp).eq('plan', name)
+        if (error) return error.message
+      }
+      t.keep(t.rows.map((r) => (r.grp === grp && names.includes(r.plan) ? { ...r, plan_sort: names.indexOf(r.plan) } : r)))
+      return ''
+    },
+    [t],
+  )
+
+  return { items: t.rows, state: t.state, error: t.error, reload: t.reload, save, saveOrder }
 }
 
 // Logs: each entry is saved at once.
