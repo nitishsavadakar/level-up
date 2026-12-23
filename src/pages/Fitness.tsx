@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { exerciseHistory, newId, today, useLog, usePlans, useSetLog, type Group, type Item, type Lift, type Weigh } from '../lib/fitness'
-import { SessionGrid } from '../components/SessionGrid'
+import { DayGrid, isGridPlan } from '../components/SessionGrid'
 import { Progress } from '../components/Progress'
 
 const LABELS: Record<Group, { name: string; target: string; note: string; newPlan: string }> = {
@@ -46,11 +46,13 @@ function lastSet(rows: ReturnType<typeof useSetLog>['rows'], exercise: string): 
 function PlanTab({ grp }: { grp: Group }) {
   const { items, state, error, reload, save } = usePlans()
   const lifts = useLog<Lift>('workout_log').rows
-  const setRows = useSetLog().rows
+  const setLog = useSetLog()
+  const setRows = setLog.rows
   const mine = useMemo(() => items.filter((i) => i.grp === grp), [items, grp])
-  const plans = useMemo(() => [...new Set(mine.map((i) => i.plan))], [mine])
+  const plans = useMemo(() => [...new Set(mine.map((i) => i.plan))].sort((a, b) => a.localeCompare(b)), [mine])
   const [picked, setPicked] = useState('')
   const plan = plans.includes(picked) ? picked : (plans[0] ?? '')
+  const [newDay, setNewDay] = useState(false) // true = a new gym day grid is open
 
   const [draft, setDraft] = useState<Item[] | null>(null) // not null = editing
   const [editing, setEditing] = useState('') // the plan being edited ('' = a new plan)
@@ -120,6 +122,8 @@ function PlanTab({ grp }: { grp: Group }) {
   }
 
   const shown = draft ?? mine.filter((i) => i.plan === plan)
+  const grid = grp === 'workout' && !draft && (newDay || isGridPlan(mine.filter((i) => i.plan === plan)))
+  const gridReady = state !== 'loading' && setLog.state !== 'loading'
 
   return (
     <>
@@ -132,16 +136,17 @@ function PlanTab({ grp }: { grp: Group }) {
 
       <div className="chips" role="group" aria-label="Plans">
         {plans.map((p) => (
-          <button key={p} className={`chip${p === plan && !draft ? ' active' : ''}`} disabled={!!draft} onClick={() => setPicked(p)}>
+          <button key={p} className={`chip${p === plan && !draft && !newDay ? ' active' : ''}`} disabled={!!draft} onClick={() => { setPicked(p); setNewDay(false); setMsg('') }}>
             {p}
           </button>
         ))}
-        {!draft && <button className="chip" onClick={newPlan}>+ New plan</button>}
+        {!draft && grp === 'workout' && <button className={`chip${newDay ? ' active' : ''}`} onClick={() => { setNewDay(true); setMsg('') }}>+ New gym day</button>}
+        {!draft && <button className="chip" onClick={() => { setNewDay(false); newPlan() }}>+ New plan</button>}
       </div>
 
-      {!draft && plan && (
+      {!draft && plan && !newDay && (
         <div className="toolbar">
-          <button className="btn small" onClick={() => startEdit()}>✏️ Edit</button>
+          <button className="btn small" onClick={() => startEdit()}>{grid ? '✏️ Rename or delete this day' : '✏️ Edit'}</button>
           {msg && <span className="muted small">{msg}</span>}
         </div>
       )}
@@ -167,7 +172,20 @@ function PlanTab({ grp }: { grp: Group }) {
         </div>
       )}
 
-      {sectionsOf(shown).map(({ section, items: rows }) => (
+      {grid && gridReady && (
+        <DayGrid
+          key={newDay ? 'new-day' : plan}
+          plan={newDay ? null : plan}
+          items={items}
+          savePlans={save}
+          setRows={setRows}
+          saveSession={setLog.saveSession}
+          onSaved={(name) => { setNewDay(false); setPicked(name) }}
+        />
+      )}
+      {grid && !gridReady && <p className="muted">Loading…</p>}
+
+      {!grid && sectionsOf(shown).map(({ section, items: rows }) => (
         <section key={rows[0].id} className="card">
           {draft ? (
             <input className="section-input" value={section} placeholder="Section name" onChange={(e) => renameSection(section, e.target.value)} />
@@ -274,8 +292,6 @@ function LogTab() {
   return (
     <>
       {(body.state === 'error' || lifts.state === 'error') && <p className="error">{body.error || lifts.error}</p>}
-
-      <SessionGrid />
 
       <section className="card">
         <h2 className="card-title">⚖️ Body weight</h2>

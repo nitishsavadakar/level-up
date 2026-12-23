@@ -236,3 +236,14 @@ h2 { font-size: 1.1rem; margin: 1.2rem 0 0.4rem; }
 .chart-dot { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
 .chart-cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
 .chart-readout { margin: 2px 0 0; min-height: 1.3em; }
+
+/* Gym day sheet */
+.sheet-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.sheet-head .card-title { margin: 0; font-size: 1.15rem; }
+.sheet-head .field { margin: 0; }
+.date-field { width: 170px; }
+.set-grid .col-num { width: 28px; text-align: center; }
+.row-actions { white-space: nowrap; }
+.row-actions .icon-btn { min-width: 32px; margin-left: 2px; }
+.history-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 0; }
+.small-chip { min-height: 30px; font-size: 0.78rem; }
