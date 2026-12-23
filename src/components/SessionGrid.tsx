@@ -1,26 +1,54 @@
-// A gym day as a spreadsheet: one line per exercise, kg × reps for 5 sets, and a remark. Always editable.
-// "Save" stores the numbers for the chosen date AND keeps the day's exercise list in step with the grid.
-// Last time's numbers show in grey inside the empty boxes, so it is easy to beat them (progressive overload).
+// A gym day as one live spreadsheet: each exercise shows my CURRENT kg × reps for 5 sets and a remark.
+// I change the numbers when I go up or down and press Save. Behind the scenes every change is kept with
+// today's date, so the Progress tab can show the trend; unchanged exercises keep their older date.
 import { useMemo, useState } from 'react'
 import { SET_COUNT, newId, today, type Item, type SetRow } from '../lib/fitness'
 
 type Cell = { kg: string; reps: string }
-type Line = { key: string; exercise: string; sets: Cell[]; remark: string }
+type Line = {
+  key: string
+  exercise: string
+  sets: Cell[]
+  remark: string
+  since: string | null // date of the numbers shown (null = never saved)
+  loaded: string // the numbers as loaded, to see what changed
+}
 
 export const GRID_SECTION = 'Exercises'
 
 const emptySets = (): Cell[] => Array.from({ length: SET_COUNT }, () => ({ kg: '', reps: '' }))
-const blankLine = (exercise = ''): Line => ({ key: newId(), exercise, sets: emptySets(), remark: '' })
-const toNum = (v: string) => (v.trim() === '' ? null : Number(v.replace(',', '.')))
+const snapshot = (sets: Cell[], remark: string) => JSON.stringify([sets.map((c) => [c.kg.trim(), c.reps.trim()]), remark.trim()])
+const blankLine = (exercise = ''): Line => {
+  const sets = emptySets()
+  return { key: newId(), exercise, sets, remark: '', since: null, loaded: snapshot(sets, '') }
+}
+const toNum = (v: string) => {
+  const n = Number(v.trim().replace(',', '.'))
+  return v.trim() === '' || !Number.isFinite(n) ? null : n
+}
 const show = (n: number | null | undefined) => (n == null ? '' : String(n))
+const lower = (x: string) => x.trim().toLowerCase()
 
 function formatDate(d: string) {
-  return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 }
 
 // A plan is shown as a grid when it is a plain list of exercises (like "Push day").
 export function isGridPlan(items: Item[]) {
   return items.length > 0 && items.every((i) => i.section === GRID_SECTION)
+}
+
+// The latest numbers for an exercise: from this day first, otherwise from any day.
+function latestFor(rows: SetRow[], exercise: string, plan: string | null): SetRow | undefined {
+  const mine = rows.filter((r) => lower(r.exercise) === lower(exercise))
+  const pick = (list: SetRow[]) => [...list].sort((a, b) => b.logged_on.localeCompare(a.logged_on))[0]
+  return pick(mine.filter((r) => r.session === plan)) ?? pick(mine)
+}
+
+function lineFrom(exercise: string, r: SetRow | undefined): Line {
+  if (!r) return blankLine(exercise)
+  const sets = Array.from({ length: SET_COUNT }, (_, i) => ({ kg: show(r.sets?.[i]?.kg), reps: show(r.sets?.[i]?.reps) }))
+  return { key: newId(), exercise, sets, remark: r.remark, since: r.logged_on, loaded: snapshot(sets, r.remark) }
 }
 
 type Props = {
@@ -33,53 +61,42 @@ type Props = {
 }
 
 export function DayGrid({ plan, items, savePlans, setRows, saveSession, onSaved }: Props) {
-  const planItems = useMemo(() => items.filter((i) => i.grp === 'workout' && i.plan === plan).sort((a, b) => a.sort - b.sort), [items, plan])
-
-  const build = (d: string): Line[] => {
-    // Every exercise of the day in plan order: with the numbers saved for this date, or empty.
-    const saved = setRows.filter((r) => r.logged_on === d && r.session === plan).sort((a, b) => a.sort - b.sort)
-    const fromSaved = (r: SetRow): Line => ({
-      key: r.id,
-      exercise: r.exercise,
-      sets: Array.from({ length: SET_COUNT }, (_, i) => ({ kg: show(r.sets?.[i]?.kg), reps: show(r.sets?.[i]?.reps) })),
-      remark: r.remark,
-    })
-    const names = planItems.map((i) => i.name.trim()).filter(Boolean)
-    const lower = (x: string) => x.trim().toLowerCase()
-    const rows = names.map((n) => {
-      const hit = saved.find((r) => lower(r.exercise) === lower(n))
-      return hit ? fromSaved(hit) : blankLine(n)
-    })
-    const extra = saved.filter((r) => !names.some((n) => lower(n) === lower(r.exercise))).map(fromSaved)
-    const all = [...rows, ...extra]
-    return all.length ? all : [blankLine(), blankLine(), blankLine()]
-  }
-
-  const [date, setDate] = useState(today())
   const [name, setName] = useState(plan ?? '')
-  const [lines, setLines] = useState<Line[]>(() => build(today()))
+  const [lines, setLines] = useState<Line[]>(() => {
+    const names = items
+      .filter((i) => i.grp === 'workout' && i.plan === plan)
+      .sort((a, b) => a.sort - b.sort)
+      .map((i) => i.name.trim())
+      .filter(Boolean)
+    return names.length ? names.map((n) => lineFrom(n, latestFor(setRows, n, plan))) : [blankLine(), blankLine(), blankLine()]
+  })
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
-
-  const savedOnDate = (d: string) => setRows.some((r) => r.logged_on === d && r.session === plan)
 
   const allExercises = useMemo(
     () => [...new Set([...items.filter((i) => i.grp === 'workout' && i.name.trim()).map((i) => i.name.trim()), ...setRows.map((r) => r.exercise)])].sort(),
     [items, setRows],
   )
 
-  // Last time this exercise was done before the chosen date (for the grey hints).
-  const previous = (exercise: string): SetRow | undefined => {
-    const key = exercise.trim().toLowerCase()
-    if (!key) return undefined
-    return setRows
-      .filter((r) => r.logged_on < date && r.exercise.trim().toLowerCase() === key)
-      .sort((a, b) => b.logged_on.localeCompare(a.logged_on))[0]
-  }
+  const isChanged = (l: Line) => snapshot(l.sets, l.remark) !== l.loaded
+  const changedCount = lines.filter((l) => l.exercise.trim() && isChanged(l)).length
 
-  const setCell = (key: string, i: number, field: keyof Cell, value: string) =>
+  // Only digits and one decimal mark go into the kg and reps boxes.
+  const setCell = (key: string, i: number, field: keyof Cell, raw: string) => {
+    const value = raw.replace(/[^0-9.,]/g, '')
     setLines((ls) => ls.map((l) => (l.key === key ? { ...l, sets: l.sets.map((c, j) => (j === i ? { ...c, [field]: value } : c)) } : l)))
+  }
   const setLine = (key: string, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)))
+  // Typing a known exercise name into an empty row fills in its latest numbers.
+  const setExercise = (key: string, value: string) =>
+    setLines((ls) =>
+      ls.map((l) => {
+        if (l.key !== key) return l
+        const untouched = !isChanged(l) && l.since == null
+        const r = untouched ? latestFor(setRows, value, plan) : undefined
+        return r ? { ...lineFrom(value, r), key: l.key } : { ...l, exercise: value }
+      }),
+    )
   const move = (key: string, dir: -1 | 1) =>
     setLines((ls) => {
       const i = ls.findIndex((l) => l.key === key)
@@ -96,6 +113,7 @@ export function DayGrid({ plan, items, savePlans, setRows, saveSession, onSaved 
     if (!plan && items.some((i) => i.grp === 'workout' && i.plan === dayName)) return setMsg(`“${dayName}” already exists. Pick another name.`)
     const named = lines.filter((l) => l.exercise.trim())
     if (!named.length) return setMsg('Add at least one exercise.')
+    const day = today()
     setBusy(true)
 
     // 1. Keep the day's exercise list in step with the grid (order, added and removed rows).
@@ -105,43 +123,36 @@ export function DayGrid({ plan, items, savePlans, setRows, saveSession, onSaved 
     const list: Item[] = []
     for (const [idx, l] of named.entries()) {
       const n = l.exercise.trim()
-      if (list.some((x) => x.name.toLowerCase() === n.toLowerCase())) continue
-      const hit = unused.findIndex((e) => e.name.trim().toLowerCase() === n.toLowerCase())
+      if (list.some((x) => lower(x.name) === lower(n))) continue
+      const hit = unused.findIndex((e) => lower(e.name) === lower(n))
       const base = hit >= 0 ? unused.splice(hit, 1)[0] : { id: newId(), grp: 'workout' as const, plan: dayName, plan_sort: nextSort, target: '', note: '' }
       list.push({ ...base, plan: dayName, section: GRID_SECTION, sort: idx, name: n } as Item)
     }
     const before = new Map(existing.map((e) => [e.id, JSON.stringify(e)]))
-    const changed = list.filter((i) => before.get(i.id) !== JSON.stringify(i))
+    const changedItems = list.filter((i) => before.get(i.id) !== JSON.stringify(i))
     const removed = unused.map((u) => u.id)
-    const planErr = await savePlans([...items.filter((i) => !(i.grp === 'workout' && i.plan === dayName)), ...list], changed, removed)
+    const planErr = await savePlans([...items.filter((i) => !(i.grp === 'workout' && i.plan === dayName)), ...list], changedItems, removed)
 
-    // 2. Store the numbers for this date (rows without any kg, reps or remark are only kept in the list).
-    const filled = named
-      .map((l, i) => ({
-        sort: i,
-        exercise: l.exercise.trim(),
-        sets: l.sets.map((c) => ({ kg: toNum(c.kg), reps: toNum(c.reps) })).filter((c) => c.kg != null || c.reps != null),
-        remark: l.remark.trim(),
-      }))
-      .filter((r) => r.sets.length || r.remark)
-    const logErr = filled.length || savedOnDate(date) ? await saveSession(date, dayName, filled) : ''
+    // 2. Today's record: exercises changed now, plus those already saved today (so they are kept).
+    const toRow = (l: Line, i: number) => ({
+      sort: i,
+      exercise: l.exercise.trim(),
+      sets: l.sets.map((c) => ({ kg: toNum(c.kg), reps: toNum(c.reps) })).filter((c) => c.kg != null || c.reps != null),
+      remark: l.remark.trim(),
+    })
+    const todays = named
+      .map((l, i) => ({ l, row: toRow(l, i) }))
+      .filter(({ l, row }) => (isChanged(l) || l.since === day) && (row.sets.length || row.remark))
+    const hadToday = setRows.some((r) => r.logged_on === day && r.session === dayName)
+    const logErr = todays.length || hadToday ? await saveSession(day, dayName, todays.map((t) => t.row)) : ''
     setBusy(false)
 
     const err = planErr || logErr
     if (err) return setMsg(`Not saved: ${err}`)
-    setMsg(filled.length ? `Saved ${filled.length} exercises for ${formatDate(date)}.` : 'Saved the exercise list.')
+    const savedKeys = new Set(todays.map((t) => t.l.key))
+    setLines((ls) => ls.map((l) => (savedKeys.has(l.key) ? { ...l, since: day, loaded: snapshot(l.sets, l.remark) } : l)))
+    setMsg(todays.length ? `Saved. ${todays.length} exercise${todays.length > 1 ? 's' : ''} updated today.` : 'Saved the exercise list.')
     onSaved(dayName)
-  }
-
-  const history = useMemo(() => {
-    const dates = [...new Set(setRows.filter((r) => r.session === plan).map((r) => r.logged_on))]
-    return dates.sort((a, b) => b.localeCompare(a)).slice(0, 8)
-  }, [setRows, plan])
-
-  const openDate = (d: string) => {
-    setDate(d)
-    setLines(build(d))
-    setMsg(savedOnDate(d) ? `Opened ${formatDate(d)}.` : '')
   }
 
   return (
@@ -155,12 +166,8 @@ export function DayGrid({ plan, items, savePlans, setRows, saveSession, onSaved 
             <input value={name} placeholder="e.g. Leg day" onChange={(e) => setName(e.target.value)} />
           </label>
         )}
-        <label className="field date-field">
-          <span>Date</span>
-          <input type="date" value={date} onChange={(e) => openDate(e.target.value)} />
-        </label>
       </div>
-      <p className="muted small">Type straight into the boxes. Grey numbers are last time’s: beat them by a rep or a little weight.</p>
+      <p className="muted small">Your current numbers. Change what you lift (more kg or reps), then Save. Each change is kept with its date for the Progress charts.</p>
 
       <div className="grid-scroll">
         <table className="set-grid">
@@ -177,24 +184,27 @@ export function DayGrid({ plan, items, savePlans, setRows, saveSession, onSaved 
           </thead>
           <tbody>
             {lines.map((l, idx) => {
-              const prev = previous(l.exercise)
+              const changed = l.exercise.trim() && isChanged(l)
               return (
-                <tr key={l.key}>
+                <tr key={l.key} className={changed ? 'row-changed' : ''}>
                   <td className="col-num muted">{idx + 1}</td>
                   <td className="col-ex">
-                    <input list="all-exercises" value={l.exercise} placeholder="Exercise" onChange={(e) => setLine(l.key, { exercise: e.target.value })} />
+                    <input list="all-exercises" value={l.exercise} placeholder="Exercise" onChange={(e) => setExercise(l.key, e.target.value)} />
+                    <span className={`row-since${changed ? ' changed' : ''}`}>
+                      {changed ? '● changed, not saved' : l.since ? (l.since === today() ? 'updated today' : `since ${formatDate(l.since)}`) : 'new'}
+                    </span>
                   </td>
                   {l.sets.map((c, i) => (
                     <td key={i}>
                       <div className="cell-pair">
-                        <input inputMode="decimal" aria-label={`${l.exercise || 'Row ' + (idx + 1)} set ${i + 1} kg`} placeholder={show(prev?.sets?.[i]?.kg) || 'kg'} value={c.kg} onChange={(e) => setCell(l.key, i, 'kg', e.target.value)} />
+                        <input inputMode="decimal" aria-label={`${l.exercise || 'Row ' + (idx + 1)} set ${i + 1} kg`} placeholder="kg" value={c.kg} onChange={(e) => setCell(l.key, i, 'kg', e.target.value)} />
                         <span className="times">×</span>
-                        <input inputMode="numeric" aria-label={`${l.exercise || 'Row ' + (idx + 1)} set ${i + 1} reps`} placeholder={show(prev?.sets?.[i]?.reps) || 'reps'} value={c.reps} onChange={(e) => setCell(l.key, i, 'reps', e.target.value)} />
+                        <input inputMode="numeric" aria-label={`${l.exercise || 'Row ' + (idx + 1)} set ${i + 1} reps`} placeholder="reps" value={c.reps} onChange={(e) => setCell(l.key, i, 'reps', e.target.value)} />
                       </div>
                     </td>
                   ))}
                   <td className="col-remark">
-                    <input value={l.remark} placeholder={prev?.remark || 'Remark'} onChange={(e) => setLine(l.key, { remark: e.target.value })} />
+                    <input value={l.remark} placeholder="Remark" onChange={(e) => setLine(l.key, { remark: e.target.value })} />
                   </td>
                   <td className="row-actions">
                     <button className="icon-btn" title="Move up" onClick={() => move(l.key, -1)}>↑</button>
@@ -211,18 +221,9 @@ export function DayGrid({ plan, items, savePlans, setRows, saveSession, onSaved 
 
       <div className="toolbar">
         <button className="btn small" onClick={() => setLines((ls) => [...ls, blankLine()])}>+ Add exercise</button>
-        <button className="btn small primary" disabled={busy} onClick={save}>{busy ? 'Saving…' : '💾 Save'}</button>
+        <button className="btn small primary" disabled={busy} onClick={save}>{busy ? 'Saving…' : changedCount ? `💾 Save (${changedCount} changed)` : '💾 Save'}</button>
         {msg && <span className="muted small">{msg}</span>}
       </div>
-
-      {history.length > 0 && (
-        <p className="small history-line">
-          <span className="muted">Earlier: </span>
-          {history.map((d) => (
-            <button key={d} className={`chip small-chip${d === date ? ' active' : ''}`} onClick={() => openDate(d)}>{formatDate(d)}</button>
-          ))}
-        </p>
-      )}
     </section>
   )
 }

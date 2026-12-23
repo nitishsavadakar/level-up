@@ -253,3 +253,9 @@ h2 { font-size: 1.1rem; margin: 1.2rem 0 0.4rem; }
 .arrange-list li { display: flex; align-items: center; gap: 8px; min-height: 46px; border-top: 1px solid var(--line); }
 .arrange-list li:first-child { border-top: none; }
 .icon-btn:disabled { opacity: 0.35; }
+
+/* Current-numbers dashboard */
+.row-since { display: block; font-size: 0.7rem; color: var(--muted); margin: 2px 0 0 4px; }
+.row-since.changed { color: var(--accent); font-weight: 600; }
+.set-grid tr.row-changed td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.set-grid tr.row-changed .col-ex { background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
