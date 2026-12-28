@@ -4,6 +4,7 @@ import { NavLink } from 'react-router'
 const items = [
   { to: '/', label: 'Home', icon: '🏠', ready: true },
   { to: '/learn', label: 'Learn', icon: '📘', ready: true },
+  { to: '/german', label: 'German', icon: '🇩🇪', ready: true },
   { to: '/fitness', label: 'Fitness', icon: '🏋️', ready: true },
   { to: '/plans', label: 'Plans', icon: '📅', ready: false },
   { to: '/jobs', label: 'Jobs', icon: '💼', ready: true },

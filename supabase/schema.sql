@@ -169,3 +169,40 @@ create policy "own content" on public.content_items
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
 grant select, insert, update, delete on public.content_items to authenticated;
+
+-- ── German practice (added 28 Dec 2026) ─────────────────────────────────────
+-- Lessons come from my practice book (English → German sentences, grammar boxes, tense drills); I can edit them.
+create table if not exists public.german_lessons (
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id         text not null,                -- e.g. "A1-01", "G1", "D01"
+  kind       text not null check (kind in ('lesson', 'box', 'drill')),
+  level      text not null default '',
+  sort       int not null default 0,
+  title      text not null default '',
+  data       jsonb not null,               -- meta, grammar, words, sentences [{id, en, de}], …
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id)
+);
+-- Every answer I write: kept so I can review mistakes, edit or delete them.
+create table if not exists public.german_attempts (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  lesson_id   text not null,
+  sentence_id text not null default '',
+  mode        text not null default 'practice' check (mode in ('practice', 'test', 'review', 'drill')),
+  prompt      text not null default '',     -- the English sentence (or drill task)
+  answer      text not null default '',     -- what I wrote in German
+  correct     boolean,
+  feedback    text not null default '',     -- AI explanation, if I asked for it
+  created_at  timestamptz not null default now()
+);
+create index if not exists german_attempts_user_time on public.german_attempts (user_id, created_at desc);
+alter table public.german_lessons  enable row level security;
+alter table public.german_attempts enable row level security;
+drop policy if exists "own german lessons" on public.german_lessons;
+create policy "own german lessons" on public.german_lessons
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists "own german attempts" on public.german_attempts;
+create policy "own german attempts" on public.german_attempts
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+grant select, insert, update, delete on public.german_lessons, public.german_attempts to authenticated;

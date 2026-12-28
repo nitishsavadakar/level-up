@@ -310,3 +310,36 @@ h2 { font-size: 1.1rem; margin: 1.2rem 0 0.4rem; }
 .learn-first summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .learn-first h2 { font-size: 0.95rem; margin: 12px 0 4px; }
 .learn-first .check-q { margin: 10px 0; }
+
+/* German practice */
+.trainer-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.trainer-top progress { flex: 1; height: 6px; accent-color: var(--accent); }
+.prompt-en { font-size: 1.2rem; font-weight: 600; margin: 4px 0 12px; }
+.answer-box { width: 100%; font: inherit; font-size: 1.1rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); }
+.umlauts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.umlauts .btn { min-width: 40px; min-height: 38px; font-size: 1rem; }
+.result { margin-top: 10px; }
+.model-de { font-size: 1.05rem; font-weight: 600; }
+.parts { display: inline; }
+.part { margin-right: 0.3em; }
+.part.missing { text-decoration: underline 2px; text-underline-offset: 3px; color: var(--ok, #2e9e6b); }
+.part.extra { text-decoration: line-through; color: var(--warn, #c0392b); }
+.ok-line { font-weight: 600; }
+.ai-box { border-radius: 10px; padding: 10px 12px; margin: 10px 0; border: 1px solid var(--line); }
+.ai-box.ok { border-color: var(--ok, #2e9e6b); }
+.ai-box.warn { border-color: var(--warn, #c0392b); }
+.ai-box p { margin: 4px 0; }
+.edit-link { margin-top: 8px; }
+.sentence-edit { display: grid; grid-template-columns: 1.5rem 1fr; gap: 6px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); }
+.sentence-edit textarea { grid-column: 2; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+.sentence-edit .icon-btn { grid-column: 2; justify-self: end; }
+.answers { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.answer-card p { margin: 4px 0; }
+.words td { padding: 6px 8px; }
+.lesson-nav { justify-content: space-between; margin-top: 12px; }
+.drill-list li { gap: 8px; }
+@media (min-width: 700px) {
+  .sentence-edit { grid-template-columns: 1.5rem 1fr 1fr auto; }
+  .sentence-edit textarea { grid-column: auto; }
+  .sentence-edit .icon-btn { grid-column: auto; }
+}
