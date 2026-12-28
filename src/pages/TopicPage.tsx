@@ -1,7 +1,7 @@
 // One topic: explanation, why it matters, resources, hands-on step, self-check, notes, Done.
 // ✏️ Edit changes the topic itself (title, text, links, question, answer); it is saved to my database.
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import type { Topic } from '../lib/content'
 import { useData } from '../lib/data'
 import { useLibrary } from '../lib/library'
@@ -59,6 +59,9 @@ export function TopicPage() {
   const { progress, setDone } = useData()
   const [showAnswer, setShowAnswer] = useState(false)
   const [editing, setEditing] = useState(false)
+  const navigate = useNavigate()
+  // Back goes to where I came from (e.g. the project step), or to Learn if the topic was opened directly.
+  const canGoBack = (window.history.state?.idx ?? 0) > 0
 
   if (!topic) return <div className="page"><p>{ready ? 'Topic not found.' : 'Loading…'} <Link to="/learn">Back to Learn</Link></p></div>
 
@@ -70,7 +73,9 @@ export function TopicPage() {
     <div className="page topic">
       <header className="page-header">
         <div>
-          <Link to="/learn" className="back">← Learn</Link>
+          {canGoBack
+            ? <button className="back link-btn" onClick={() => navigate(-1)}>← Back</button>
+            : <Link to="/learn" className="back">← Learn</Link>}
           <h1>{topic.title}</h1>
           <p className="muted small">Track {topic.track} · about {topic.minutes} min · <SyncBadge /></p>
         </div>

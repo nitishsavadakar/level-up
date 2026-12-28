@@ -11,6 +11,7 @@ import { NotesBox } from '../components/NotesBox'
 import { ProgressBar } from '../components/ProgressBar'
 import { SyncBadge } from '../components/SyncBadge'
 import QuoteDeskMap from './QuoteDeskMap'
+import { StepLearning, learnFirstTopics } from '../components/StepLearning'
 
 function StepEditor({ project, step, onClose }: { project: Project; step: Step; onClose: () => void }) {
   const { saveProject } = useLibrary()
@@ -43,7 +44,7 @@ function StepEditor({ project, step, onClose }: { project: Project; step: Step; 
 export function ProjectPage() {
   const { slug = '' } = useParams()
   const { hash } = useLocation()
-  const { findProject, mapFor, ready } = useLibrary()
+  const { findProject, mapFor, ready, tracks } = useLibrary()
   const project = findProject(slug)
   const map = mapFor(slug)
   const { progress, setDone } = useData()
@@ -108,6 +109,12 @@ export function ProjectPage() {
                     <StepEditor project={project} step={step} onClose={() => setEditing(undefined)} />
                   ) : (
                     <>
+                      <StepLearning
+                        topics={learnFirstTopics(step.body, tracks)}
+                        node={map?.find((n) => n.steps.some((s) => stepId(s.id) === step.id))}
+                        progress={progress}
+                      />
+                      <h3 className="do-title">🛠 What you do</h3>
                       <Markdown text={step.body} />
                       <button className="btn ghost small" onClick={() => setEditing(step.id)}>✏️ Edit step</button>
                     </>

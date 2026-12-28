@@ -300,3 +300,13 @@ h2 { font-size: 1.1rem; margin: 1.2rem 0 0.4rem; }
 .pin-input { text-align: center; font-size: 1.6rem !important; letter-spacing: 0.5em; }
 .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0; }
 .pin-pad .btn { min-height: 56px; font-size: 1.3rem; }
+
+/* Learning inside a project step */
+.step-learning { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.step-learning h3, .do-title { font-size: 0.95rem; margin: 4px 0; }
+.fits { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; }
+.fits p { margin: 2px 0; }
+.learn-first { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg); }
+.learn-first summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.learn-first h2 { font-size: 0.95rem; margin: 12px 0 4px; }
+.learn-first .check-q { margin: 10px 0; }
