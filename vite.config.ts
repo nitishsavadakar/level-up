@@ -8,6 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate', // a new version replaces the old one by itself
+      injectRegister: false, // registered in src/main.tsx, which also checks for updates on every open
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
         name: 'Level Up',
@@ -26,6 +27,9 @@ export default defineConfig({
       workbox: {
         navigateFallback: '/index.html', // any address opens the app, also offline
         globPatterns: ['**/*.{js,css,html,png,svg}'],
+        clientsClaim: true, // the new version takes over open windows at once
+        skipWaiting: true,
+        cleanupOutdatedCaches: true,
       },
     }),
   ],

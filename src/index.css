@@ -294,3 +294,9 @@ h2 { font-size: 1.1rem; margin: 1.2rem 0 0.4rem; }
 .editor .field { margin-bottom: 10px; }
 .step-body > .btn.small { margin: 4px 0 10px; }
 .qdm { margin-bottom: 16px; }
+
+/* PIN lock */
+.pin-card { max-width: 340px; text-align: center; }
+.pin-input { text-align: center; font-size: 1.6rem !important; letter-spacing: 0.5em; }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0; }
+.pin-pad .btn { min-height: 56px; font-size: 1.3rem; }

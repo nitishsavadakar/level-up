@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './lib/auth'
 import { DataProvider } from './lib/data'
 import { LibraryProvider } from './lib/library'
 import { Nav } from './components/Nav'
+import { PinLock } from './components/PinLock'
 import { Login } from './pages/Login'
 import { Home } from './pages/Home'
 import { Learn } from './pages/Learn'
@@ -19,6 +20,7 @@ function Shell() {
   if (!session) return <Login />
 
   return (
+    <PinLock key={session.user.id} userId={session.user.id}>
     <DataProvider key={session.user.id}>
       <LibraryProvider>
       <div className="shell">
@@ -39,6 +41,7 @@ function Shell() {
       </div>
       </LibraryProvider>
     </DataProvider>
+    </PinLock>
   )
 }
 
