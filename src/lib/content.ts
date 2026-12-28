@@ -5,6 +5,10 @@ import { parse as parseYaml } from 'yaml'
 
 export type Resource = { title: string; url: string }
 
+// Optional step-by-step lesson content (story, steps with a key takeaway, quiz, interview tip).
+export type LessonStep = { title: string; body: string; takeaway?: string }
+export type QuizQuestion = { q: string; options: string[]; answer: number; why: string }
+
 export type Topic = {
   id: string          // progress/notes key, e.g. "topic:a1-python-env"
   slug: string
@@ -16,6 +20,10 @@ export type Topic = {
   check?: string
   answer?: string
   body: string        // Markdown: What it is / Why it matters / Hands-on
+  story?: string      // a short real-life situation that opens the lesson
+  steps?: LessonStep[]
+  quiz?: QuizQuestion[]
+  tip?: string        // interview tip
 }
 
 export type Track = { id: string; title: string; description: string; sort: number; topics: Topic[] }
@@ -56,6 +64,10 @@ function loadTopics(): Topic[] {
       resources: (data.resources as Resource[] | undefined) ?? [],
       check: data.check as string | undefined,
       answer: data.answer as string | undefined,
+      story: data.story as string | undefined,
+      steps: data.steps as LessonStep[] | undefined,
+      quiz: data.quiz as QuizQuestion[] | undefined,
+      tip: data.tip as string | undefined,
       body,
     }
   })
