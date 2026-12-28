@@ -149,3 +149,23 @@ grant select, insert, update, delete on public.set_log to authenticated;
 
 -- ── Plan order (added 23 Dec 2026) ──────────────────────────────────────────
 alter table public.fitness_items add column if not exists plan_sort int not null default 100;
+
+-- ── Private learning content (added 28 Dec 2026) ────────────────────────────
+-- Topics, tracks, projects and maps that must not be in the public repo (e.g. QuoteDesk and my
+-- interview answers), plus my edits to any topic or step. A row here replaces the bundled file with the same id.
+create table if not exists public.content_items (
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id         text not null,               -- e.g. "topic:qd-story", "track:QD", "project:quotedesk", "map:quotedesk"
+  kind       text not null check (kind in ('track', 'topic', 'project', 'map')),
+  sort       int not null default 100,
+  data       jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id)
+);
+alter table public.content_items enable row level security;
+drop policy if exists "own content" on public.content_items;
+create policy "own content" on public.content_items
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+grant select, insert, update, delete on public.content_items to authenticated;

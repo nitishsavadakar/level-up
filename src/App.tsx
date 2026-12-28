@@ -2,6 +2,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider, useAuth } from './lib/auth'
 import { DataProvider } from './lib/data'
+import { LibraryProvider } from './lib/library'
 import { Nav } from './components/Nav'
 import { Login } from './pages/Login'
 import { Home } from './pages/Home'
@@ -19,6 +20,7 @@ function Shell() {
 
   return (
     <DataProvider key={session.user.id}>
+      <LibraryProvider>
       <div className="shell">
         <Nav />
         <main className="content">
@@ -35,6 +37,7 @@ function Shell() {
           </Routes>
         </main>
       </div>
+      </LibraryProvider>
     </DataProvider>
   )
 }

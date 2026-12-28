@@ -288,3 +288,9 @@ h2 { font-size: 1.1rem; margin: 1.2rem 0 0.4rem; }
   .page-header .tabs { width: 100%; }
   .page-header .tabs button { flex: 1; padding: 0 6px; }
 }
+
+/* Editors for topics and project steps */
+.editor .field textarea { width: 100%; font: inherit; }
+.editor .field { margin-bottom: 10px; }
+.step-body > .btn.small { margin: 4px 0 10px; }
+.qdm { margin-bottom: 16px; }

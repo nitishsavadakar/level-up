@@ -38,6 +38,8 @@ npm run dev                  # opens on http://localhost:5173
 - **New topic:** add `content/tracks/A/<id>.md` with the frontmatter fields `id, track, order, title, minutes,
   resources, check, answer`, then the sections *What it is*, *Why it matters*, *Hands-on*.
 - **New track:** add it to `content/tracks.yaml` and create the folder `content/tracks/<id>/`.
+- **Private content** (anything personal, e.g. QuoteDesk and interview answers) is not kept in this repo: it lives in the
+  login-only Supabase table `content_items` and is merged in by `src/lib/library.tsx`. Edits made in the app (✏️ Edit) are saved there too.
 - **New project:** add `content/projects/<id>.md`. Each `## Step title {#step-id}` heading is one step;
   keep the `{#step-id}` fixed so progress stays attached when you rename a step.
 

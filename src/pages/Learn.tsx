@@ -1,6 +1,6 @@
 // Module 1 overview: learning tracks (topics) and projects (step checklists), with progress.
 import { Link, useSearchParams } from 'react-router'
-import { projects, tracks } from '../lib/content'
+import { useLibrary } from '../lib/library'
 import { useData, percentDone } from '../lib/data'
 import { ProgressBar } from '../components/ProgressBar'
 
@@ -8,6 +8,7 @@ export function Learn() {
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') === 'projects' ? 'projects' : 'tracks'
   const { progress } = useData()
+  const { tracks, projects, error } = useLibrary()
 
   return (
     <div className="page">
@@ -19,6 +20,7 @@ export function Learn() {
         </div>
       </header>
 
+      {error && <p className="error">Private topics could not load: {error}</p>}
       {tab === 'tracks' &&
         tracks.map((track) => {
           const ids = track.topics.map((t) => t.id)

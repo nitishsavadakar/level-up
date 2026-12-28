@@ -2,6 +2,7 @@
 import { Link } from 'react-router'
 import { useData, percentDone } from '../lib/data'
 import { currentTopic, nextStep } from '../lib/next'
+import { useLibrary } from '../lib/library'
 import { supabase } from '../lib/supabase'
 import { ProgressBar } from '../components/ProgressBar'
 import { SyncBadge } from '../components/SyncBadge'
@@ -13,8 +14,9 @@ function greeting() {
 
 export function Home() {
   const { progress } = useData()
-  const topic = currentTopic(progress)
-  const step = nextStep(progress)
+  const { tracks, projects } = useLibrary()
+  const topic = currentTopic(tracks, progress)
+  const step = nextStep(projects, progress)
 
   return (
     <div className="page">

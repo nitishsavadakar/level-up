@@ -1,5 +1,6 @@
 // Reads the Markdown files in /content and turns them into tracks, topics and projects.
-// Vite bundles the files into the app at build time, so they work offline.
+// Vite bundles the files into the app at build time. Anything personal is NOT kept here:
+// it lives in the private Supabase table content_items and is merged in by library.tsx.
 import { parse as parseYaml } from 'yaml'
 
 export type Resource = { title: string; url: string }
@@ -17,7 +18,7 @@ export type Topic = {
   body: string        // Markdown: What it is / Why it matters / Hands-on
 }
 
-export type Track = { id: string; title: string; description: string; topics: Topic[] }
+export type Track = { id: string; title: string; description: string; sort: number; topics: Topic[] }
 
 export type Step = { id: string; title: string; body: string }
 
@@ -85,25 +86,18 @@ function loadProject(path: string, raw: string): Project {
   }
 }
 
-const topics = loadTopics()
+export const bundledTopics = loadTopics()
 
 const trackMeta = (parseYaml(Object.values(trackList)[0] ?? '[]') ?? []) as { id: string; title: string; description?: string }[]
 
-export const tracks: Track[] = trackMeta.map((t) => ({
+// Track list without topics; library.tsx adds the topics (bundled + my private ones from Supabase).
+export const bundledTracks: Omit<Track, 'topics'>[] = trackMeta.map((t, i) => ({
   id: t.id,
   title: t.title,
   description: t.description ?? '',
-  topics: topics.filter((topic) => topic.track === t.id).sort((a, b) => a.order - b.order),
+  sort: 10 + i,
 }))
 
-export const projects: Project[] = Object.entries(projectFiles)
+export const bundledProjects: Project[] = Object.entries(projectFiles)
   .map(([path, raw]) => loadProject(path, raw))
   .sort((a, b) => a.order - b.order)
-
-export function findTopic(slug: string): Topic | undefined {
-  return topics.find((t) => t.slug === slug)
-}
-
-export function findProject(slug: string): Project | undefined {
-  return projects.find((p) => p.slug === slug)
-}
